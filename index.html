@@ -6,6 +6,10 @@
 <meta name="theme-color" content="#34b8d6">
 <title>Glass Chess</title>
 <style>:root {
+  --res-1: #8fe3f2; --res-2: #34b8d6; --res-3: #0e86ab; --res-4: #4fc6e0;
+  --sq-l1: #ffffff; --sq-l2: #e4f4f8; --sq-d1: #1987a8; --sq-d2: #096280;
+  --pw-1: #ffffff; --pw-2: #eef8fa; --pw-3: #c4dde4; --pw-4: #9fc4ce; --pw-line: #09506a;
+  --pb-1: #e2fbff; --pb-2: #74d9ee; --pb-3: #19a9cf; --pb-4: #08799c; --pb-line: #023a4e;
   --aqua-1: #8fe3f2;
   --aqua-2: #34b8d6;
   --aqua-3: #0e86ab;
@@ -117,13 +121,15 @@ input[type=text]:focus, select:focus { border-color: var(--aqua-2); box-shadow: 
 /* board column */
 .board-col { display: flex; flex-direction: column; align-items: center; }
 .player-bar {
-  width: min(76vh, 100%); display: flex; justify-content: space-between; align-items: center;
-  padding: 6px 4px; font-weight: 600;
+  position: relative; width: min(76vh, 100%); display: flex; justify-content: space-between; align-items: center;
+  padding: 6px 4px; font-weight: 600; min-height: 50px; gap: 8px;
 }
-.player-bar .who { display: flex; align-items: center; gap: 8px; }
+.player-bar .who { display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
+.player-bar .pn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40vw; }
 .dot { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(7,94,122,.4); }
-.dot.w { background: linear-gradient(135deg, #fff, #cfe3e8); }
-.dot.b { background: linear-gradient(135deg, #8fe3f2, #0e86ab); }
+.dot { display: inline-block; vertical-align: middle; }
+.dot.w { background: linear-gradient(135deg, var(--pw-1), var(--pw-4)); }
+.dot.b { background: linear-gradient(135deg, var(--pb-2), var(--pb-4)); }
 .clock {
   font-variant-numeric: tabular-nums; font-size: 22px; padding: 4px 14px; border-radius: 10px;
   background: rgba(255,255,255,.7); border: 1px solid rgba(14,134,171,.2); min-width: 96px; text-align: center;
@@ -133,18 +139,18 @@ input[type=text]:focus, select:focus { border-color: var(--aqua-2); box-shadow: 
 @keyframes pulse { 50% { opacity: .75; } }
 
 /* ---------------------------------------------------------------- resin board */
+.board-row { display: flex; gap: 10px; width: min(76vh, 100%); margin: 10px 0 18px; align-items: stretch; }
 .resin {
-  position: relative; width: min(76vh, 100%); aspect-ratio: 1;
-  margin: 10px 0 18px;
+  position: relative; flex: 1; min-width: 0; aspect-ratio: 1;
   border-radius: 41% 45% 43% 47% / 45% 41% 47% 43%;
   background:
     radial-gradient(ellipse at 28% 18%, rgba(255,255,255,.65), transparent 32%),
     radial-gradient(ellipse at 80% 85%, rgba(4,70,95,.45), transparent 45%),
     radial-gradient(ellipse at 12% 75%, rgba(255,255,255,.3), transparent 30%),
-    linear-gradient(145deg, var(--aqua-1) 0%, var(--aqua-2) 35%, var(--aqua-3) 70%, #4fc6e0 100%);
+    linear-gradient(145deg, var(--res-1) 0%, var(--res-2) 35%, var(--res-3) 70%, var(--res-4) 100%);
   box-shadow:
-    0 28px 50px -10px rgba(14,134,171,.45),
-    0 60px 90px -30px rgba(52,184,214,.5),
+    0 28px 50px -10px color-mix(in srgb, var(--res-3) 45%, transparent),
+    0 60px 90px -30px color-mix(in srgb, var(--res-2) 50%, transparent),
     inset 0 0 0 2px rgba(255,255,255,.55),
     inset 0 8px 25px rgba(255,255,255,.7),
     inset 0 -14px 40px rgba(4,70,95,.45);
@@ -175,10 +181,9 @@ input[type=text]:focus, select:focus { border-color: var(--aqua-2); box-shadow: 
   background: linear-gradient(135deg, rgba(255,255,255,.28), transparent 35%, transparent 65%, rgba(255,255,255,.12));
 }
 .sq { position: relative; display: flex; align-items: center; justify-content: center; }
-.sq.light { background: linear-gradient(135deg, rgba(255,255,255,.95), rgba(228,244,248,.92)); }
-.sq.dark  { background: linear-gradient(135deg, rgba(25,135,168,.92), rgba(9,98,128,.94)); }
-.sq.last.light { background: linear-gradient(135deg, #e6fbff, #bfeef8); }
-.sq.last.dark  { background: linear-gradient(135deg, #27a7c9, #148bb0); }
+.sq.light { background: linear-gradient(135deg, var(--sq-l1), var(--sq-l2)); }
+.sq.dark  { background: linear-gradient(135deg, var(--sq-d1), var(--sq-d2)); }
+.sq.last::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: rgba(255, 214, 102, .32); }
 .sq.sel { box-shadow: inset 0 0 0 4px rgba(255,214,102,.95); }
 .sq.check::before {
   content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
@@ -194,8 +199,8 @@ input[type=text]:focus, select:focus { border-color: var(--aqua-2); box-shadow: 
 .coord { position: absolute; font-size: clamp(8px, 1.4vh, 12px); font-weight: 600; pointer-events: none; opacity: .75; }
 .coord.file { right: 4px; bottom: 2px; }
 .coord.rank { left: 4px; top: 2px; }
-.sq.light .coord { color: var(--aqua-3); }
-.sq.dark .coord { color: #dff7fc; }
+.sq.light .coord { color: var(--sq-d2); }
+.sq.dark .coord { color: var(--sq-l1); }
 
 /* glass pieces */
 .pc {
@@ -206,12 +211,12 @@ input[type=text]:focus, select:focus { border-color: var(--aqua-2); box-shadow: 
   transition: transform .12s;
 }
 .pc.w {
-  background-image: linear-gradient(170deg, #ffffff 8%, #eef8fa 40%, #c4dde4 72%, #9fc4ce 100%);
-  filter: drop-shadow(0 0 .8px rgba(9,80,104,1)) drop-shadow(0 0 .4px rgba(9,80,104,1)) drop-shadow(0 2px 2px rgba(4,60,80,.45));
+  background-image: linear-gradient(170deg, var(--pw-1) 8%, var(--pw-2) 40%, var(--pw-3) 72%, var(--pw-4) 100%);
+  filter: drop-shadow(0 0 .8px var(--pw-line)) drop-shadow(0 0 .4px var(--pw-line)) drop-shadow(0 2px 2px rgba(0,0,0,.35));
 }
 .pc.b {
-  background-image: linear-gradient(170deg, #e2fbff 4%, #74d9ee 32%, #19a9cf 62%, #08799c 100%);
-  filter: drop-shadow(0 0 .6px rgba(2,58,78,.95)) drop-shadow(0 2px 2px rgba(2,40,56,.5));
+  background-image: linear-gradient(170deg, var(--pb-1) 4%, var(--pb-2) 32%, var(--pb-3) 62%, var(--pb-4) 100%);
+  filter: drop-shadow(0 0 .7px var(--pb-line)) drop-shadow(0 2px 2px rgba(0,0,0,.4));
 }
 .pc.mine:hover { transform: translateY(-2px) scale(1.04); }
 .pc.dragging { opacity: .25; }
@@ -310,26 +315,6 @@ input[type=text]:focus, select:focus { border-color: var(--aqua-2); box-shadow: 
 .lobby-card .version { margin: 10px 0 0; text-align: right; }
 .code-input { text-transform: uppercase; letter-spacing: 3px; text-align: center; font-weight: 600; }
 
-/* ---------------------------------------------------------------- trash talk bubble */
-.trash {
-  position: absolute; left: 50%; top: 50%; z-index: 20; pointer-events: none;
-  transform: translate(-50%, -50%) scale(.4); opacity: 0;
-  background: linear-gradient(135deg, rgba(255,255,255,.97), rgba(220,246,251,.97));
-  border: 2px solid rgba(14,134,171,.45); border-radius: 22px; padding: 14px 22px;
-  box-shadow: 0 18px 50px rgba(4,70,95,.4); text-align: center; max-width: 86%;
-}
-.trash.show { animation: trashPop 2.8s ease forwards; }
-.trash .tglyph { font-size: 44px; line-height: 1; display: block; }
-.trash .ttext { font-size: clamp(17px, 2.6vh, 26px); font-weight: 800; color: var(--aqua-deep); display: block; margin-top: 4px; }
-.trash .tby { font-size: 13px; color: var(--muted); display: block; margin-top: 4px; }
-@keyframes trashPop {
-  0% { opacity: 0; transform: translate(-50%, -50%) scale(.4) rotate(-6deg); }
-  12% { opacity: 1; transform: translate(-50%, -50%) scale(1.08) rotate(2deg); }
-  20% { transform: translate(-50%, -50%) scale(1) rotate(0); }
-  82% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-  100% { opacity: 0; transform: translate(-50%, -60%) scale(.9); }
-}
-
 /* ---------------------------------------------------------------- game review */
 .review-card { width: min(1180px, 100%); max-height: 96vh; overflow-y: auto; padding: 20px; }
 .review-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
@@ -388,7 +373,7 @@ body.viewer #resignBtn, body.viewer #drawBtn, body.viewer #newBtn { display: non
   .board-col { order: 1; }
   .videos { order: 2; }
   .side { order: 3; }
-  .player-bar, .resin { width: min(96vw, 640px, 70vh); }
+  .player-bar { width: min(96vw, 680px, 74vh); }
   .big-grid, .big-grid.n1, .big-grid.n2 { grid-template-columns: 1fr 1fr; }
   .rv-body { grid-template-columns: 1fr; }
 }
@@ -396,9 +381,9 @@ body.viewer #resignBtn, body.viewer #drawBtn, body.viewer #newBtn { display: non
   body { background-attachment: scroll; }
   #game, body.local-mode #game { padding: 6px; gap: 8px; }
   .panel { padding: 10px; border-radius: 14px; }
-  .player-bar, .resin { width: 100%; }
+  .player-bar { width: 100%; }
   .player-bar { padding: 2px 4px; font-size: 14px; }
-  .resin { margin: 4px 0 8px; border-radius: 9%; }
+  .resin { border-radius: 9%; }
   #board { inset: 5%; }
   .resin::before { inset: 1%; }
   .clock { font-size: 18px; min-width: 76px; padding: 3px 10px; }
@@ -415,6 +400,73 @@ body.viewer #resignBtn, body.viewer #drawBtn, body.viewer #newBtn { display: non
   .trash .tglyph { font-size: 32px; }
   .trash { padding: 10px 14px; }
 }
+
+/* ---------------------------------------------------------------- board styles picker */
+.hint-txt { font-size: 12px; color: var(--muted); }
+.theme-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.theme-opt { padding: 6px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; gap: 4px; background: rgba(255,255,255,.7); }
+.theme-opt.sel { box-shadow: 0 0 0 3px var(--aqua-2); border-color: var(--aqua-3); }
+.sw-board { width: 100%; aspect-ratio: 1; border-radius: 30%; display: flex; align-items: center; justify-content: center; }
+.sw-grid { width: 62%; aspect-ratio: 1; display: grid; grid-template-columns: repeat(4, 1fr); border-radius: 2px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+.sw-grid i { display: block; }
+.sw-name { font-size: 11px; line-height: 1.15; text-align: center; color: var(--ink); }
+
+/* ---------------------------------------------------------------- live analysis */
+.live-bar { position: relative; flex: 0 0 16px; border-radius: 9px; overflow: hidden;
+  background: linear-gradient(180deg, var(--pb-3), var(--pb-4)); box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
+#liveFill { position: absolute; left: 0; right: 0; bottom: 0; height: 50%; background: linear-gradient(180deg, var(--pw-1), var(--pw-3)); transition: height .5s ease; }
+.live-bar.flip #liveFill { bottom: auto; top: 0; }
+#liveText { position: absolute; left: -2px; right: -2px; text-align: center; font-size: 9px; font-weight: 800; top: 50%; transform: translateY(-50%) rotate(-90deg); color: var(--ink); white-space: nowrap; mix-blend-mode: difference; color: #fff; }
+.chips { display: inline-flex; gap: 6px; align-items: center; }
+.chip { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 20px;
+  background: rgba(255,255,255,.75); border: 1px solid rgba(0,0,0,.08); white-space: nowrap; }
+.chip .cat-ico { width: 16px; height: 16px; font-size: 9px; }
+
+/* ---------------------------------------------------------------- trash talk (speech bubble in the player's bar, never on the board) */
+.talk {
+  position: absolute; left: 0; right: 120px; top: 3px; bottom: 3px; z-index: 6; pointer-events: none;
+  display: flex; align-items: center; gap: 8px; padding: 4px 14px; border-radius: 16px;
+  background: linear-gradient(135deg, #ffffff, #eef9fc); border: 2px solid var(--aqua-2);
+  box-shadow: 0 6px 18px rgba(0,0,0,.15); opacity: 0; transform: scale(.9);
+}
+.talk.show { animation: talkPop 3.2s ease forwards; }
+.talk .tg { font-size: 26px; line-height: 1; flex: 0 0 auto; }
+.talk .tt { font-size: 15px; font-weight: 800; color: var(--aqua-3); line-height: 1.2;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.talk .tt b { color: var(--ink); font-weight: 700; }
+@keyframes talkPop {
+  0% { opacity: 0; transform: scale(.85); }
+  10% { opacity: 1; transform: scale(1.04); }
+  16% { transform: scale(1); }
+  85% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ---------------------------------------------------------------- motivation card in chat */
+.quote { margin: 4px 0 8px; padding: 12px 14px; border-radius: 14px; text-align: center; font-weight: 700; font-size: 15px;
+  color: var(--aqua-3); background: linear-gradient(135deg, rgba(255,255,255,.9), color-mix(in srgb, var(--aqua-2) 18%, white));
+  border: 1px solid color-mix(in srgb, var(--aqua-2) 40%, transparent); font-style: normal; }
+.quote::before { content: "♞ "; }
+.quote small { display: block; font-weight: 500; font-size: 11px; color: var(--muted); margin-top: 3px; letter-spacing: .5px; text-transform: uppercase; }
+
+@media (max-width: 1100px) {
+  .board-row { width: min(96vw, 680px, 74vh); }
+}
+@media (max-width: 600px) {
+  .board-row { width: 100%; gap: 6px; margin: 4px 0 8px; }
+  .live-bar { flex-basis: 10px; }
+  #liveText { display: none; }
+  .talk { right: 84px; padding: 3px 10px; }
+  .talk .tg { font-size: 20px; }
+  .talk .tt { font-size: 13px; }
+  .player-bar { min-height: 46px; }
+  .chip { font-size: 11px; padding: 1px 6px; }
+  .theme-grid { gap: 6px; }
+  .sw-name { font-size: 10px; }
+}
+
+.local-only { display: none; }
+body.local-mode .local-only { display: block; }
 </style>
 </head>
 <body>
@@ -449,6 +501,11 @@ body.viewer #resignBtn, body.viewer #drawBtn, body.viewer #newBtn { display: non
         </select>
       </div>
     </div>
+    <div class="field">
+      <label>Board style <span class="hint-txt">(when you create a game, everyone sees your choice)</span></label>
+      <div id="themeGrid" class="theme-grid"></div>
+    </div>
+    <label class="toggle"><input type="checkbox" id="liveToggle" checked> Live analysis during the game (advantage bar, accuracy &amp; move labels)</label>
     <div class="lobby-actions">
       <button id="createBtn" class="primary">Create a game &amp; get a code</button>
       <div class="divider">or join with a code</div>
@@ -481,12 +538,20 @@ body.viewer #resignBtn, body.viewer #drawBtn, body.viewer #newBtn { display: non
   </aside>
 
   <main class="board-col">
-    <div class="player-bar"><div class="who"><span class="dot" id="topDot"></span><span id="topName">-</span></div><div class="clock" id="topClock">--:--</div></div>
-    <div class="resin">
-      <div id="board"></div>
-      <div id="trash" class="trash"></div>
+    <div class="player-bar" id="topBar">
+      <div class="who"><span class="dot" id="topDot"></span><span class="pn" id="topName">-</span><span class="chips" id="topChips"></span></div>
+      <div class="talk" id="topTalk"></div>
+      <div class="clock" id="topClock">--:--</div>
     </div>
-    <div class="player-bar"><div class="who"><span class="dot" id="botDot"></span><span id="botName">-</span></div><div class="clock" id="botClock">--:--</div></div>
+    <div class="board-row">
+      <div class="live-bar hidden" id="liveBar" title="Advantage (live analysis)"><div id="liveFill"></div><span id="liveText"></span></div>
+      <div class="resin"><div id="board"></div></div>
+    </div>
+    <div class="player-bar" id="botBar">
+      <div class="who"><span class="dot" id="botDot"></span><span class="pn" id="botName">-</span><span class="chips" id="botChips"></span></div>
+      <div class="talk" id="botTalk"></div>
+      <div class="clock" id="botClock">--:--</div>
+    </div>
   </main>
 
   <aside class="panel side">
@@ -505,6 +570,7 @@ body.viewer #resignBtn, body.viewer #drawBtn, body.viewer #newBtn { display: non
       <button id="flipBtn">⇅ Flip board</button>
       <button id="reviewBtn" class="primary wide">📊 Game review &amp; accuracy</button>
     </div>
+    <div id="quoteBox" class="quote local-only"></div>
     <div class="tabs" id="tabs">
       <button data-tab="chat" class="active">💬 Chat</button>
       <button data-tab="people">👥 People <span id="peopleCount"></span></button>
@@ -838,32 +904,224 @@ const Chess = (() => {
 })();
 if (typeof module !== "undefined") module.exports = Chess;
 </script>
+<script>/* ===================== Board styles =====================
+   To add a style: copy one block, give it a new id and colours. Everything else updates itself.
+   res: resin rim colours (4 stops)   light/dark: squares (2 stops each)
+   pw / pb: white / dark pieces (4 gradient stops) + outline colour
+   ui: accent colour used for buttons, clocks and highlights
+*/
+const Themes = (() => {
+  const LIST = [
+    { id: "aqua", name: "Aqua Glass", dark: "Blue",
+      res: ["#8fe3f2", "#34b8d6", "#0e86ab", "#4fc6e0"], light: ["#ffffff", "#e4f4f8"], dark2: ["#1987a8", "#096280"],
+      pw: ["#ffffff", "#eef8fa", "#c4dde4", "#9fc4ce", "#09506a"], pb: ["#e2fbff", "#74d9ee", "#19a9cf", "#08799c", "#023a4e"],
+      ui: ["#34b8d6", "#0e86ab"] },
+    { id: "rose", name: "Rose Quartz", dark: "Rose",
+      res: ["#fcd3e0", "#ef9bb7", "#c95b83", "#f4b3c8"], light: ["#fffafc", "#fbe6ee"], dark2: ["#d97a9d", "#b8577c"],
+      pw: ["#ffffff", "#fff3f7", "#ecd0da", "#d8aebe", "#7a2c4a"], pb: ["#ffe9f1", "#f59cbd", "#d4588a", "#a63564", "#5a1131"],
+      ui: ["#e47aa0", "#bf4b76"] },
+    { id: "jade", name: "Emerald Jade", dark: "Green",
+      res: ["#b5f0d0", "#4cc08a", "#1d7d55", "#7fd8ab"], light: ["#f8fffb", "#e0f5ea"], dark2: ["#38a171", "#1f7a51"],
+      pw: ["#ffffff", "#f0fbf5", "#cde6d8", "#a9cdb8", "#1d5a3e"], pb: ["#e4fff0", "#7de0ad", "#27a96c", "#137a4c", "#063a22"],
+      ui: ["#3db37f", "#1c8457"] },
+    { id: "amethyst", name: "Amethyst Dream", dark: "Purple",
+      res: ["#e2cffb", "#a77de0", "#6b3fb0", "#c3a2ef"], light: ["#fdfaff", "#efe4fb"], dark2: ["#9469cf", "#6d45ad"],
+      pw: ["#ffffff", "#f7f1fd", "#ddd0ee", "#c1aedc", "#4a2a78"], pb: ["#f3e9ff", "#c19af0", "#8a55d4", "#5e30a6", "#2d0f5a"],
+      ui: ["#9a6ddb", "#6b3fb0"] },
+    { id: "onyx", name: "Midnight Onyx", dark: "Black",
+      res: ["#6b7684", "#2a3340", "#0e141b", "#4a5563"], light: ["#e8edf2", "#c7d0d9"], dark2: ["#3a4552", "#252e39"],
+      pw: ["#ffffff", "#f1f4f7", "#cfd7df", "#aab6c2", "#1b2430"], pb: ["#9aa6b4", "#4a5563", "#232b35", "#0b0f14", "#d8e0e8"],
+      ui: ["#4b5a6b", "#1f2832"] },
+    { id: "amber", name: "Amber Honey", dark: "Amber",
+      res: ["#ffe6a8", "#f3b649", "#c27d12", "#f8cd73"], light: ["#fffaf0", "#fbecc8"], dark2: ["#dba24a", "#b9801f"],
+      pw: ["#ffffff", "#fffaf0", "#efdfbd", "#d9c294", "#6b4708"], pb: ["#fff3d6", "#f7c25e", "#d98f14", "#a8670a", "#4e2c02"],
+      ui: ["#eaa531", "#bd7a10"] },
+    { id: "walnut", name: "Classic Walnut", dark: "Brown",
+      res: ["#d2ad84", "#9a6a43", "#5f3b20", "#b88a5e"], light: ["#f3dfbf", "#ead2aa"], dark2: ["#b98a62", "#9c6f48"],
+      pw: ["#fffdf6", "#f7efdc", "#e3d2b0", "#cdb588", "#5a3a1a"], pb: ["#a7795a", "#6e4528", "#4a2c16", "#2e1a0b", "#f3dfbf"],
+      ui: ["#a87449", "#734726"] },
+    { id: "frost", name: "Arctic Frost", dark: "Navy",
+      res: ["#f4faff", "#c6dff3", "#8db4d9", "#dcecf8"], light: ["#ffffff", "#eef5fb"], dark2: ["#a9c7e4", "#86abd0"],
+      pw: ["#ffffff", "#f6fafd", "#dbe7f1", "#bfd2e3", "#3a5a7a"], pb: ["#dceaf7", "#7fa6cc", "#3d6b99", "#1f446b", "#0b2238"],
+      ui: ["#6f9dcb", "#3d6b99"] },
+  ];
+
+  function get(id) { return LIST.find((t) => t.id === id) || LIST[0]; }
+
+  function apply(id) {
+    const t = get(id);
+    const r = document.documentElement.style;
+    const set = (k, v) => r.setProperty(k, v);
+    t.res.forEach((c, i) => set(`--res-${i + 1}`, c));
+    set("--sq-l1", t.light[0]); set("--sq-l2", t.light[1]);
+    set("--sq-d1", t.dark2[0]); set("--sq-d2", t.dark2[1]);
+    t.pw.slice(0, 4).forEach((c, i) => set(`--pw-${i + 1}`, c)); set("--pw-line", t.pw[4]);
+    t.pb.slice(0, 4).forEach((c, i) => set(`--pb-${i + 1}`, c)); set("--pb-line", t.pb[4]);
+    set("--aqua-2", t.ui[0]); set("--aqua-3", t.ui[1]);
+    document.body.dataset.theme = t.id;
+    return t;
+  }
+
+  // small preview picture of a style, for the lobby
+  function swatch(t) {
+    let cells = "";
+    for (let i = 0; i < 16; i++) {
+      const dark = ((i >> 2) + (i & 3)) % 2;
+      cells += `<i style="background:${dark ? t.dark2[0] : t.light[0]}"></i>`;
+    }
+    return `<span class="sw-board" style="background:linear-gradient(145deg,${t.res[0]},${t.res[1]} 45%,${t.res[2]})">` +
+           `<span class="sw-grid">${cells}</span></span><span class="sw-name">${t.name}</span>`;
+  }
+
+  return { LIST, get, apply, swatch };
+})();
+</script>
+<script>/* ===================== Trash talk & motivation lines =====================
+   Edit freely: add or remove lines inside the quotes. Each list is used in a shuffled order and a line
+   is not repeated until the whole list for that piece has been used.
+   p = pawn, n = knight, b = bishop, r = rook, q = queen, k = checkmate
+*/
+const Lines = (() => {
+  const TRASH = {
+    p: [
+      "Thanks for the snack, bro!",
+      "Momo jastai – ek gaas! 🥟",
+      "Ek pyada kam, dukha dherai!",
+      "Sipahi lai chutti diye! 🏖️",
+      "That pawn had dreams, bro.",
+      "Front line cleared! 🧹",
+      "Tyo pyada ta mero breakfast!",
+      "TDS deducted from your pawns! 💸",
+      "Pawn written off as bad debt! 📉",
+      "Small fish, big appetite! 🐟",
+      "One down, seven to go!",
+      "Depreciation: 100% on that pawn.",
+      "Pawn? More like GONE.",
+      "Chiya sanga biscuit jastai! ☕",
+      "Your little soldier went home early.",
+    ],
+    n: [
+      "Ghoda pani astabal pugyo! 💀",
+      "Neigh more horse for you! 🐴",
+      "Ghoda chhutyo, aba hidera jau! 🚶",
+      "Your horse just got parked! 🅿️",
+      "L-shape is now RIP-shape!",
+      "Knight shift is over! 🌙",
+      "Ghoda lai ghaas haina, haar khuwaye!",
+      "That knight had a bad L of a day.",
+      "Stable is now empty, bro.",
+      "Horse sold at book value! 📒",
+      "No more jumping around for you!",
+      "Ghoda ko race sakiyo! 🏁",
+    ],
+    b: [
+      "Holy piece, holy sacrifice!",
+      "Diagonal dreams – cancelled!",
+      "Bishop excommunicated! ⛪",
+      "Your bishop took the wrong road home.",
+      "Amen to that bishop 🙏",
+      "Pray all you want, he's gone!",
+      "Bishop ko ashirbad aba mero!",
+      "One less sermon to hear.",
+      "Slanted, enchanted… and captured.",
+      "Bishop audited and disallowed! 🧾",
+      "Tedo bato, tedo natija! ↗️",
+      "That bishop needed a better GPS 🗺️",
+    ],
+    r: [
+      "Castle demolished, bro!",
+      "Ghar bhatkiyo! 🏚️",
+      "Tower down! Call the engineer 👷",
+      "Your rook got rooked.",
+      "Corner office is now vacant.",
+      "Kila dhwasta! 🏰",
+      "Straight lines, straight to the bin.",
+      "Haathi pani dhalyo! 🐘",
+      "Property seized for unpaid tax! 🏛️",
+      "No castling for you today!",
+      "Building permit cancelled! 🚧",
+      "Rook said bye, you said cry.",
+    ],
+    q: [
+      "Rani mero pocket ma!",
+      "Queen captured – kingdom panicking! 👑",
+      "Maharani ko shasan sakiyo!",
+      "Long live the… oh wait, she's gone.",
+      "Your queen just resigned without you.",
+      "Rani chhaina, Raja ekla! 😢",
+      "Queen down! Mayday, mayday! 🚨",
+      "Biggest heist of the day! 💰",
+      "Wazir uthayo, khel sakiyo!",
+      "Queen transferred to my balance sheet! 📊",
+      "Who's the boss now? 😎",
+      "Royal family just got smaller.",
+    ],
+    k: [
+      "Raja gayo, rajya sakiyo!",
+      "Game over, bro! Pack your bags 🎒",
+      "Rajya mero, mukut mero! 👑",
+      "The king has left the building.",
+      "Sakiyo! Arko game kheltau? 😏",
+      "Long live the new king!",
+      "Raja lai ghar pathaye! 🏠",
+      "Final audit: you're insolvent! 📉",
+      "GG… but mostly G for me.",
+      "Checkmate! Better luck next time 😌",
+    ],
+  };
+
+  const MOTIVATION = [
+    "Never stop dreaming and fighting.",
+    "Every master was once a beginner. Keep playing.",
+    "Think before you move – in chess and in life.",
+    "A lost game is a lesson, not a failure.",
+    "Play the position, not the opponent.",
+    "Patience wins more games than speed.",
+    "One good move at a time.",
+    "Stay calm. Even a pawn can become a queen.",
+    "Mistakes are proof that you are trying.",
+    "The game is never over until the king falls.",
+    "Small steps, big victories.",
+    "Believe in your plan, then play it bravely.",
+  ];
+
+  // Same shuffled order on every device: uses a seed shared by the host.
+  function rng(seed) {
+    return () => {
+      seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function shuffled(n, seed) {
+    const a = [...Array(n).keys()], r = rng(seed);
+    for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+  // count = how many times this piece type was already captured in this game
+  function trash(piece, count, seed) {
+    const list = TRASH[piece];
+    const cycle = Math.floor(count / list.length);
+    const order = shuffled(list.length, seed + piece.charCodeAt(0) * 131 + cycle * 7919);
+    return list[order[count % list.length]];
+  }
+  function motivation(seed) { return MOTIVATION[Math.abs(seed) % MOTIVATION.length]; }
+
+  return { TRASH, MOTIVATION, trash, motivation };
+})();
+</script>
 <script>/* ===================== Game Review (Stockfish analysis + accuracy) =====================
    Win% and accuracy formulas are the public Lichess ones:
      win%      = 50 + 50 * (2 / (1 + e^(-0.00368208 * centipawns)) - 1)
      accuracy  = 103.1668 * e^(-0.04354 * winPercentLost) - 3.1669   (+1, clamped 0..100)
    Move labels use win% lost by the mover: <2 excellent, <5 good, <10 inaccuracy, <20 mistake, else blunder.
 */
-const Review = (() => {
+/* ===================== Engine: Stockfish 19 lite in a background worker =====================
+   Jobs are queued, so live analysis and the after-game review never talk to the engine at the same time. */
+const Engine = (() => {
   const $ = (id) => document.getElementById(id);
-  const GLYPH = { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" };
-  const CATS = {
-    best:       { label: "Best",       icon: "★" },
-    excellent:  { label: "Excellent",  icon: "!" },
-    good:       { label: "Good",       icon: "✓" },
-    forced:     { label: "Forced",     icon: "→" },
-    inaccuracy: { label: "Inaccuracy", icon: "?!" },
-    mistake:    { label: "Mistake",    icon: "?" },
-    blunder:    { label: "Blunder",    icon: "??" },
-  };
-  const ORDER = ["best", "excellent", "good", "forced", "inaccuracy", "mistake", "blunder"];
-  const DEPTH = matchMedia("(pointer: coarse)").matches ? 11 : 14;
-
-  let worker = null, readyP = null, cancelled = false;
-  let data = null;   // { states, sans, moves, uci, W, best, cls, acc, names, bottom }
-  let cur = 0;
-
-  // ---------------------------------------------------------------- engine
+  let worker = null, readyP = null, chain = Promise.resolve();
   function engine() {
     if (readyP) return readyP;
     const b64 = $("sfwasm").textContent.trim();
@@ -912,6 +1170,36 @@ const Review = (() => {
     });
   }
 
+
+  // queue a job: evaluate the position after these UCI moves
+  function queued(uciMoves, depth) {
+    const job = chain.then(() => engine()).then(() => evaluate(uciMoves, depth));
+    chain = job.catch(() => {});
+    return job;
+  }
+  function newGame() { chain = chain.then(() => engine()).then(() => worker.postMessage("ucinewgame")).catch(() => {}); return chain; }
+  return { ready: engine, evaluate: queued, newGame };
+})();
+
+const Review = (() => {
+  const $ = (id) => document.getElementById(id);
+  const GLYPH = { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" };
+  const CATS = {
+    best:       { label: "Best",       icon: "★" },
+    excellent:  { label: "Excellent",  icon: "!" },
+    good:       { label: "Good",       icon: "✓" },
+    forced:     { label: "Forced",     icon: "→" },
+    inaccuracy: { label: "Inaccuracy", icon: "?!" },
+    mistake:    { label: "Mistake",    icon: "?" },
+    blunder:    { label: "Blunder",    icon: "??" },
+  };
+  const ORDER = ["best", "excellent", "good", "forced", "inaccuracy", "mistake", "blunder"];
+  const DEPTH = matchMedia("(pointer: coarse)").matches ? 11 : 14;
+  let cancelled = false;
+
+  let data = null;   // { states, sans, moves, uci, W, best, cls, acc, names, bottom }
+  let cur = 0;
+
   // ---------------------------------------------------------------- maths
   const winPct = (cp) => 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * cp)) - 1);
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -922,10 +1210,19 @@ const Review = (() => {
     const harm = list.length / list.reduce((a, b) => a + 1 / Math.max(b, 1), 0);
     return (mean + harm) / 2;
   }
+  function classify(lost, isBest, onlyMove) {
+    if (onlyMove) return "forced";
+    if (isBest) return "best";
+    if (lost < 2) return "excellent";
+    if (lost < 5) return "good";
+    if (lost < 10) return "inaccuracy";
+    if (lost < 20) return "mistake";
+    return "blunder";
+  }
   const toUci = (m) => Chess.sqName(m.from) + Chess.sqName(m.to) + (m.promo || "");
 
   // ---------------------------------------------------------------- open / analyse
-  async function open({ moves, names, bottom }) {
+  async function open({ moves, names, bottom, darkName }) {
     cancelled = false;
     $("review").classList.remove("hidden");
     $("rvProgress").classList.remove("hidden");
@@ -948,11 +1245,11 @@ const Review = (() => {
       states.push(n);
       keys.push(Chess.positionKey(n));
     }
-    try { await engine(); } catch (e) {
+    try { await Engine.ready(); } catch (e) {
       $("rvProgText").textContent = "Sorry – the analysis engine could not start on this device. (" + e.message + ")";
       return;
     }
-    worker.postMessage("ucinewgame");
+    await Engine.newGame();
 
     const N = states.length;
     const W = new Array(N), best = new Array(N), bestCp = new Array(N);
@@ -968,7 +1265,7 @@ const Review = (() => {
         bestCp[i] = st.winner === "w" ? 10000 : st.winner === "b" ? -10000 : 0;
         continue;
       }
-      const r = await evaluate(uci.slice(0, i), DEPTH);
+      const r = await Engine.evaluate(uci.slice(0, i), DEPTH);
       const sign = s.turn === "w" ? 1 : -1;
       if (r.mate != null) {
         const whiteMates = r.mate * sign > 0;
@@ -989,20 +1286,12 @@ const Review = (() => {
       const before = mover === "w" ? W[i] : 100 - W[i];
       const after = mover === "w" ? W[i + 1] : 100 - W[i + 1];
       const lost = Math.max(0, before - after);
-      const onlyMove = Chess.legalMoves(states[i]).length === 1;
-      let c;
-      if (onlyMove) c = "forced";
-      else if (best[i] && best[i] === uci[i]) c = "best";
-      else if (lost < 2) c = "excellent";
-      else if (lost < 5) c = "good";
-      else if (lost < 10) c = "inaccuracy";
-      else if (lost < 20) c = "mistake";
-      else c = "blunder";
+      const c = classify(lost, best[i] && best[i] === uci[i], Chess.legalMoves(states[i]).length === 1);
       cls.push(c);
       acc.push(moveAccuracy(lost));
       lostArr.push(lost);
     }
-    data = { states, sans, uci, W, best, bestCp, cls, acc, lost: lostArr, names, bottom };
+    data = { states, sans, uci, W, best, bestCp, cls, acc, lost: lostArr, names, bottom, darkName };
     showResults();
   }
 
@@ -1014,8 +1303,8 @@ const Review = (() => {
     const accB = gameAccuracy(data.acc.filter((_, i) => i % 2 === 1));
     const fmt = (a) => (a == null ? "–" : a.toFixed(1));
     $("accCards").innerHTML =
-      `<div class="acc-card"><div class="accn">⚪ ${esc(data.names.w)} (White)</div><div class="acc">${fmt(accW)}</div><div class="accn">Accuracy</div></div>` +
-      `<div class="acc-card b"><div class="accn">🔵 ${esc(data.names.b)} (Blue)</div><div class="acc">${fmt(accB)}</div><div class="accn">Accuracy</div></div>`;
+      `<div class="acc-card"><div class="accn"><span class="dot w"></span> ${esc(data.names.w)} (White)</div><div class="acc">${fmt(accW)}</div><div class="accn">Accuracy</div></div>` +
+      `<div class="acc-card b"><div class="accn"><span class="dot b"></span> ${esc(data.names.b)} (${esc(data.darkName || "Blue")})</div><div class="acc">${fmt(accB)}</div><div class="accn">Accuracy</div></div>`;
     // category counts
     let rows = "";
     for (const c of ORDER) {
@@ -1024,7 +1313,7 @@ const Review = (() => {
       if (c === "forced" && !w && !b) continue;
       rows += `<tr><td>${w}</td><td><span class="cat-ico c-${c}">${CATS[c].icon}</span> ${CATS[c].label}</td><td>${b}</td></tr>`;
     }
-    $("catTable").innerHTML = `<tr><td><b>White</b></td><td></td><td><b>Blue</b></td></tr>` + rows;
+    $("catTable").innerHTML = `<tr><td><b>White</b></td><td></td><td><b>${esc(data.darkName || "Blue")}</b></td></tr>` + rows;
     drawGraph();
     // move list
     let html = "";
@@ -1182,7 +1471,7 @@ const Review = (() => {
   });
   new ResizeObserver(() => { const b = $("rvBoard"); b.style.setProperty("--pc", (b.clientWidth / 8) * 0.8 + "px"); }).observe($("rvBoard"));
 
-  return { open, get data() { return data; } };
+  return { open, get data() { return data; }, winPct, moveAccuracy, gameAccuracy, classify, CATS, toUci };
 })();
 </script>
 <script>/* ===================== Glass Chess – main app =====================
@@ -1195,20 +1484,13 @@ const Review = (() => {
      video/audio: everyone <-> everyone (each newcomer calls all others)
 */
 (() => {
-  const APP_VERSION = "2.0.0";
+  const APP_VERSION = "2.1.0";
   const ID_PREFIX = "glasschess-v2-";
   const CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
   const GLYPH = { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" };
   const COLOR_NAME = { w: "White", b: "Blue" };
   const MAX_BIG = 4;
-  const TRASH = {
-    p: "Thanks for the snack, bro!",
-    n: "Ghoda pani astabal pugyo! 💀",
-    b: "Holy piece, holy sacrifice!",
-    r: "Castle demolished, bro!",
-    q: "Rani mero pocket ma!",
-    k: "Raja gayo, rajya sakiyo!",
-  };
+  const LIVE_DEPTH = matchMedia("(pointer: coarse)").matches ? 10 : 12;
   const $ = (id) => document.getElementById(id);
   const opp = Chess.opp;
 
@@ -1232,7 +1514,9 @@ const Review = (() => {
   let micOn = true, camOn = true;
   let leaving = false, joinTimer = null, retries = 0, joinCounter = 0;
   let pins = [];
-  const localNames = { w: "White", b: "Blue" };
+  let themeId = "aqua";            // board style in use (the host's choice in online games)
+  let liveOn = true;               // live analysis on/off (the host's choice in online games)
+  let live = { gen: 0, W: [], cp: [], best: [], cls: [], acc: [], busy: false };
 
   // ------------------------------------------------------------ small helpers
   const glyph = (p) => GLYPH[p] + "︎";
@@ -1295,9 +1579,11 @@ const Review = (() => {
   };
 
   // ------------------------------------------------------------ game state
-  function newGame() {
+  function newGame(seed) {
     const s = Chess.fromFEN(Chess.START_FEN);
-    game = { s, keys: [Chess.positionKey(s)], sans: [], moves: [], last: null, result: null };
+    game = { s, keys: [Chess.positionKey(s)], sans: [], moves: [], last: null, result: null,
+             seed: seed != null ? seed : Math.floor(Math.random() * 1e9), caps: {} };
+    liveReset();
     clocks = { w: minutes * 60000, b: minutes * 60000 };
     clockRunning = false;
     selected = -1;
@@ -1339,9 +1625,12 @@ const Review = (() => {
     }
 
     const result = Chess.status(game.s, game.keys);
-    if (!silent) {
-      if (result && result.reason === "checkmate") trashTalk("k", mover);
-      else if (m.captured) trashTalk(m.captured, mover);
+    // trash talk: count captures per piece type so every device picks the same, non-repeating line
+    const talkKey = result && result.reason === "checkmate" ? "k" : m.captured;
+    if (talkKey) {
+      const count = game.caps[talkKey] || 0;
+      game.caps[talkKey] = count + 1;
+      if (!silent) trashTalk(talkKey, mover, count);
     }
     if (result) endGame(result, { silent });
     else if (!silent) {
@@ -1349,7 +1638,7 @@ const Review = (() => {
       else if (m.captured) sounds.capture();
       else sounds.move();
     }
-    if (!silent) render();
+    if (!silent) { render(); liveUpdate(); }
     return true;
   }
 
@@ -1380,17 +1669,122 @@ const Review = (() => {
     return `${w}${tag} ${w === "You" ? "win" : "wins"} by ${r.reason}! 🏆`;
   }
 
-  // ------------------------------------------------------------ trash talk
-  function trashTalk(piece, capturerColor) {
+  // ------------------------------------------------------------ trash talk (speech bubble in the capturer's name bar)
+  function trashTalk(piece, capturerColor, count) {
     if (!$("trashToggle").checked) return;
-    const el = $("trash");
-    const by = playerName(capturerColor);
-    el.innerHTML = `<span class="tglyph"><span class="pc ${opp(capturerColor)}" style="font-size:inherit">${glyph(piece)}</span></span>` +
-      `<span class="ttext">${esc(TRASH[piece])}</span><span class="tby">– ${esc(by)}</span>`;
+    const line = Lines.trash(piece, count, game.seed);
+    const el = capturerColor === bottomColor() ? $("botTalk") : $("topTalk");
+    const other = el === $("botTalk") ? $("topTalk") : $("botTalk");
+    other.classList.remove("show");
+    const name = playerName(capturerColor);
+    el.innerHTML = `<span class="tg"><span class="pc ${opp(capturerColor)}" style="font-size:inherit">${glyph(piece)}</span></span>` +
+                   `<span class="tt"><b>${esc(name)}:</b> ${esc(line)}</span>`;
     el.classList.remove("show");
     void el.offsetWidth; // restart the animation
     el.classList.add("show");
     sounds.trash();
+  }
+
+  // ------------------------------------------------------------ motivation line (shown in the chat area)
+  function showMotivation() {
+    const text = Lines.motivation(game.seed);
+    const html = `${esc(text)}<small>Glass Chess</small>`;
+    $("quoteBox").innerHTML = html;
+    if (mode === "online") {
+      const div = document.createElement("div");
+      div.className = "quote";
+      div.innerHTML = html;
+      $("chatLog").appendChild(div);
+      $("chatLog").scrollTop = $("chatLog").scrollHeight;
+    }
+  }
+
+  // ------------------------------------------------------------ live analysis
+  function liveReset() {
+    live = { gen: live.gen + 1, W: [], cp: [], best: [], cls: [], acc: [], busy: false };
+    renderLive();
+  }
+  function replayTo(i) {
+    let s = Chess.fromFEN(Chess.START_FEN);
+    const keys = [Chess.positionKey(s)];
+    for (const m of game.moves.slice(0, i)) {
+      const mv = Chess.legalMoves(s).find((x) => x.from === m.from && x.to === m.to && (x.promo || null) === (m.promo || null));
+      s = Chess.makeMove(s, mv);
+      keys.push(Chess.positionKey(s));
+    }
+    return { s, keys };
+  }
+  // Evaluates every position of the game one by one, in the background.
+  async function liveUpdate() {
+    if (!liveOn || !game || live.busy) return;
+    const L = live;
+    L.busy = true;
+    try {
+      while (L === live && L.W.length <= game.moves.length) {
+        const i = L.W.length;
+        const { s, keys } = replayTo(i);
+        const st = Chess.status(s, keys);
+        let W, cp, best = null;
+        if (st) {
+          W = st.winner === "w" ? 100 : st.winner === "b" ? 0 : 50;
+          cp = st.winner === "w" ? 10000 : st.winner === "b" ? -10000 : 0;
+        } else {
+          const r = await Engine.evaluate(game.moves.slice(0, i).map(Review.toUci), LIVE_DEPTH);
+          if (L !== live) return;
+          const sign = s.turn === "w" ? 1 : -1;
+          if (r.mate != null) { W = r.mate * sign > 0 ? 100 : 0; cp = (r.mate * sign > 0 ? 1 : -1) * (10000 - Math.abs(r.mate)); }
+          else { W = Review.winPct(r.cp * sign); cp = r.cp * sign; }
+          best = r.best;
+        }
+        L.W[i] = W; L.cp[i] = cp; L.best[i] = best;
+        if (i > 0) { // label the move that led to this position
+          const mover = (i - 1) % 2 === 0 ? "w" : "b";
+          const before = mover === "w" ? L.W[i - 1] : 100 - L.W[i - 1];
+          const after = mover === "w" ? W : 100 - W;
+          const lost = Math.max(0, before - after);
+          const prev = replayTo(i - 1).s;
+          const played = Review.toUci(game.moves[i - 1]);
+          L.cls[i - 1] = Review.classify(lost, L.best[i - 1] === played, Chess.legalMoves(prev).length === 1);
+          L.acc[i - 1] = Review.moveAccuracy(lost);
+        }
+        renderLive();
+      }
+    } catch (e) {
+      liveOn = false;
+      toast("Live analysis is not available on this device.");
+      renderLive();
+    } finally {
+      if (L === live) L.busy = false;
+    }
+  }
+  function liveAccuracy(color) {
+    const list = live.acc.filter((a, i) => a != null && (i % 2 === 0) === (color === "w"));
+    return Review.gameAccuracy(list);
+  }
+  function liveChips(color) {
+    if (!liveOn || !game) return "";
+    let html = "";
+    const acc = liveAccuracy(color);
+    if (acc != null) html += `<span class="chip" title="Accuracy so far">🎯 ${acc.toFixed(0)}%</span>`;
+    let last = -1;
+    for (let i = game.moves.length - 1; i >= 0; i--) if ((i % 2 === 0) === (color === "w")) { last = i; break; }
+    const c = last >= 0 ? live.cls[last] : null;
+    if (c) html += `<span class="chip"><span class="cat-ico c-${c}">${Review.CATS[c].icon}</span>${Review.CATS[c].label}</span>`;
+    return html;
+  }
+  function renderLive() {
+    const bar = $("liveBar");
+    bar.classList.toggle("hidden", !liveOn);
+    if (!liveOn || !game) { $("topChips").innerHTML = $("botChips").innerHTML = ""; return; }
+    const k = live.W.length - 1;
+    const W = k >= 0 ? live.W[k] : 50;
+    $("liveFill").style.height = W + "%";
+    bar.classList.toggle("flip", bottomColor() === "b");
+    const cp = k >= 0 ? live.cp[k] : 0;
+    $("liveText").textContent = Math.abs(cp) >= 9000 ? (cp > 0 ? "M" : "-M") + Math.max(0, 10000 - Math.abs(cp)) : (cp > 0 ? "+" : "") + (cp / 100).toFixed(1);
+    const bottom = bottomColor();
+    $("botChips").innerHTML = liveChips(bottom);
+    $("topChips").innerHTML = liveChips(opp(bottom));
   }
 
   // ------------------------------------------------------------ rendering
@@ -1401,6 +1795,7 @@ const Review = (() => {
     renderMoves();
     renderStatus();
     updateButtons();
+    renderLive();
   }
 
   function renderBoard() {
@@ -1680,8 +2075,8 @@ const Review = (() => {
   $("reviewBtn").onclick = () => {
     const names = mode === "online"
       ? { w: seats.w ? nameOf(seats.w) : "White", b: seats.b ? nameOf(seats.b) : "Blue" }
-      : localNames;
-    Review.open({ moves: game.moves.map((m) => ({ from: m.from, to: m.to, promo: m.promo })), names, bottom: myColor() || "w" });
+      : { w: "White", b: COLOR_NAME.b };
+    Review.open({ moves: game.moves.map((m) => ({ from: m.from, to: m.to, promo: m.promo })), names, bottom: myColor() || "w", darkName: COLOR_NAME.b });
   };
 
   $("resignBtn").onclick = async () => {
@@ -1835,7 +2230,7 @@ const Review = (() => {
     el.querySelector(".n").textContent = id === myId ? "You" : p.name || "…";
     el.querySelector(".ticons").innerHTML =
       (id === hostId ? "<span>⭐</span>" : "") +
-      (color ? `<span>${color === "w" ? "♔ White" : "♚ Blue"}</span>` : "<span>👁</span>") +
+      (color ? `<span>${color === "w" ? "♔ White" : "♚ " + esc(COLOR_NAME.b)}</span>` : "<span>👁</span>") +
       (p.mic === false || p.hostMuted ? "<span>🔇</span>" : "");
     return el;
   }
@@ -1969,6 +2364,8 @@ const Review = (() => {
   // ------------------------------------------------------------ HOST side
   async function createGame() {
     saveLobbyChoices();
+    setTheme(lobbyTheme);
+    liveOn = $("liveToggle").checked;
     $("lobbyErr").textContent = "Starting… (allow the camera and microphone if asked)";
     setLobbyBusy(true);
     await startCamera();
@@ -1990,6 +2387,7 @@ const Review = (() => {
       roster = new Map([[myId, { id: myId, name: myName(), mic: true, cam: true, hostMuted: false, n: joinCounter++ }]]);
       enterOnline();
       sysChat(`Game created! Share the code ${code}. The first person who joins as a player plays against you; others can watch.`);
+      showMotivation();
     });
     peer.on("error", (e) => {
       if (e.type === "unavailable-id" && retries++ < 5) { peer.destroy(); openHostPeer(makeCode()); return; }
@@ -2068,8 +2466,8 @@ const Review = (() => {
     const viewer = !colorOf(id);
     roster.set(id, { id, name, mic: true, cam: true, hostMuted: viewer && !viewersCanTalk, n: joinCounter++ });
     c.send({
-      t: "welcome", you: id, code, list: rosterList(), seats, viewersCanTalk, minutes, note, v: APP_VERSION,
-      game: { moves: game.moves, result: game.result, clocks, running: clockRunning, elapsed: clockRunning ? performance.now() - lastTick : 0 },
+      t: "welcome", you: id, code, list: rosterList(), seats, viewersCanTalk, minutes, note, v: APP_VERSION, theme: themeId, live: liveOn,
+      game: { moves: game.moves, result: game.result, clocks, running: clockRunning, elapsed: clockRunning ? performance.now() - lastTick : 0, seed: game.seed },
     });
     broadcastRoster();
     const color = colorOf(id);
@@ -2114,10 +2512,11 @@ const Review = (() => {
   function hostStartNextGame(swap) {
     if (swap) seats = { w: seats.b, b: seats.w };
     newGame();
-    broadcast({ t: "newgame", seats, minutes });
+    broadcast({ t: "newgame", seats, minutes, seed: game.seed });
     broadcastRoster();
     const w = playerName("w");
     sysChat(`New game! ${w} ${w === "You" ? "play" : "plays"} White.`);
+    showMotivation();
   }
 
   // ------------------------------------------------------------ GUEST side
@@ -2190,8 +2589,10 @@ const Review = (() => {
         minutes = +msg.minutes || 0;
         seats = msg.seats;
         roster = new Map(msg.list.map((p) => [p.id, p]));
+        setTheme(msg.theme || "aqua");
+        liveOn = msg.live !== false;
         enterOnline();
-        newGame();
+        newGame(msg.game.seed);
         for (const m of msg.game.moves) applyMove(m, { remote: true, silent: true });
         if (msg.game.result) game.result = msg.game.result;
         clocks = msg.game.clocks;
@@ -2200,6 +2601,9 @@ const Review = (() => {
         applyRoster(msg);
         const color = myColor();
         sysChat(color ? `Connected! You play ${COLOR_NAME[color]}.` : "Connected! You are watching this game.");
+        showMotivation();
+        render();
+        liveUpdate();
         if (msg.note) toast(msg.note, 5000);
         if (hostMuted) toast("The host has muted viewers' microphones.", 5000);
         for (const id of roster.keys()) callPeer(id); // the newcomer calls everyone already here
@@ -2211,8 +2615,9 @@ const Review = (() => {
       case "result": endGame({ winner: msg.winner, reason: msg.reason }, { fromNet: true }); break;
       case "newgame":
         seats = msg.seats; minutes = msg.minutes;
-        newGame();
+        newGame(msg.seed);
         sysChat(myColor() ? `New game! You play ${COLOR_NAME[myColor()]}.` : "A new game has started.");
+        showMotivation();
         break;
       case "chat": addChat(msg.name, String(msg.text).slice(0, 300)); tone(990, 0.07, "sine", 0.06); break;
       case "force-mute":
@@ -2256,6 +2661,8 @@ const Review = (() => {
 
   function startLocal() {
     saveLobbyChoices();
+    setTheme(lobbyTheme);
+    liveOn = $("liveToggle").checked;
     mode = "local";
     flipped = false;
     document.body.classList.add("local-mode");
@@ -2263,6 +2670,7 @@ const Review = (() => {
     $("inviteBox").classList.add("hidden");
     $("lobby").classList.add("hidden");
     newGame();
+    showMotivation();
   }
 
   function teardown(keepCamera) {
@@ -2286,9 +2694,29 @@ const Review = (() => {
 
   // ------------------------------------------------------------ lobby
   const myName = () => $("nameInput").value.trim().slice(0, 20) || "Player";
+  let lobbyTheme = "aqua";
+  function setTheme(id) {
+    const t = Themes.apply(id);
+    themeId = t.id;
+    COLOR_NAME.b = t.dark;
+    if (game) render();
+  }
+  function buildThemeGrid() {
+    const grid = $("themeGrid");
+    grid.innerHTML = "";
+    for (const t of Themes.LIST) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "theme-opt" + (t.id === lobbyTheme ? " sel" : "");
+      b.innerHTML = Themes.swatch(t);
+      b.title = t.name;
+      b.onclick = () => { lobbyTheme = t.id; setTheme(t.id); buildThemeGrid(); saveLobbyChoices(); };
+      grid.appendChild(b);
+    }
+  }
   function saveLobbyChoices() {
     minutes = +$("timeSelect").value;
-    try { localStorage.setItem("glasschess", JSON.stringify({ name: myName(), minutes, color: $("colorSelect").value, trash: $("trashToggle").checked })); } catch (e) {}
+    try { localStorage.setItem("glasschess", JSON.stringify({ name: myName(), minutes, color: $("colorSelect").value, trash: $("trashToggle").checked, theme: lobbyTheme, live: $("liveToggle").checked })); } catch (e) {}
   }
   function loadLobbyChoices() {
     try {
@@ -2297,6 +2725,8 @@ const Review = (() => {
       if (d.minutes != null) $("timeSelect").value = d.minutes;
       if (d.color) $("colorSelect").value = d.color;
       if (d.trash === false) $("trashToggle").checked = false;
+      if (d.live === false) $("liveToggle").checked = false;
+      if (d.theme) lobbyTheme = Themes.get(d.theme).id;
     } catch (e) {}
     const urlCode = new URLSearchParams(location.search).get("code"); // links like ...?code=K7P2Q
     if (urlCode) $("codeInput").value = urlCode.toUpperCase();
@@ -2304,6 +2734,7 @@ const Review = (() => {
   function setLobbyBusy(b) { for (const id of ["createBtn", "joinBtn", "watchBtn", "localBtn"]) $(id).disabled = b; }
   function showLobby() {
     mode = null;
+    setTheme(lobbyTheme); // back to your own choice
     $("lobby").classList.remove("hidden");
     $("lobbyErr").textContent = "";
     setLobbyBusy(false);
@@ -2329,12 +2760,14 @@ const Review = (() => {
 
   $("versionText").textContent = "Version " + APP_VERSION;
   loadLobbyChoices();
+  buildThemeGrid();
+  setTheme(lobbyTheme);
   newGame();          // show a board behind the lobby
   showLobby();
   window.__glass = {  // for automated testing
     get game() { return game; }, get myColor() { return myColor(); }, get mode() { return mode; },
     get roster() { return roster; }, get seats() { return seats; }, get streams() { return streams; },
-    get hostMuted() { return hostMuted; }, version: APP_VERSION,
+    get hostMuted() { return hostMuted; }, get live() { return live; }, get theme() { return themeId; }, version: APP_VERSION,
   };
 })();
 </script>
