@@ -54,11 +54,11 @@ button:active { transform: translateY(1px); }
 button.primary { background: linear-gradient(180deg, var(--aqua-2), var(--aqua-3)); color: white; border-color: var(--aqua-3); }
 button.danger { color: var(--danger); }
 button:disabled { opacity: .45; cursor: default; box-shadow: none; }
-input[type=text], select {
+input[type=text], input[type=email], input[type=password], select {
   border: 1px solid rgba(14,134,171,.3); border-radius: 10px; padding: 9px 12px;
   background: rgba(255,255,255,.9); outline: none; width: 100%;
 }
-input[type=text]:focus, select:focus { border-color: var(--aqua-2); box-shadow: 0 0 0 3px rgba(52,184,214,.2); }
+input[type=text]:focus, input[type=email]:focus, input[type=password]:focus, select:focus { border-color: var(--aqua-2); box-shadow: 0 0 0 3px rgba(52,184,214,.2); }
 
 /* ---------------------------------------------------------------- lobby */
 .overlay {
@@ -396,7 +396,7 @@ body.viewer #resignBtn, body.viewer #drawBtn, body.viewer #newBtn { display: non
   .clock { font-size: 18px; min-width: 76px; padding: 3px 10px; }
   .coord { font-size: 8px; }
   .sq .hint.cap { border-width: 3px; }
-  input[type=text], select { font-size: 16px; } /* stops iPhone zooming in */
+  input[type=text], input[type=email], input[type=password], select { font-size: 16px; } /* stops iPhone zooming in */
   .card { padding: 18px; border-radius: 18px; }
   .code-box, .invite-code { font-size: 22px; }
   #moves { height: 110px; }
@@ -543,6 +543,8 @@ button.link { background: none; border: none; box-shadow: none; color: var(--aqu
 /* ---------------------------------------------------------------- install as an app */
 .install-btn { width: 100%; margin-top: 12px; }
 @media (display-mode: standalone) { .install-btn { display: none !important; } }
+.auth-install { width: 100%; margin: 2px 0 12px; font-weight: 700; }
+@media (display-mode: standalone) { .auth-install { display: none !important; } }
 </style>
 </head>
 <body>
@@ -631,6 +633,7 @@ button.link { background: none; border: none; box-shadow: none; color: var(--aqu
   <div class="card auth-card">
     <h1>Glass <span>Chess</span></h1>
     <p class="sub" id="authSub">Sign in to play rated games against anyone online.</p>
+    <button id="authInstallBtn" class="auth-install hidden" type="button">📲 Install Glass Chess app</button>
     <div id="authForm">
       <div class="auth-tabs"><button id="tabIn" class="active" type="button">Sign in</button><button id="tabUp" type="button">Create account</button></div>
       <form id="emailForm">
@@ -3320,7 +3323,7 @@ firebase/app/dist/esm/index.esm.js:
      video/audio: everyone <-> everyone (each newcomer calls all others)
 */
 (() => {
-  const APP_VERSION = "3.1.0";
+  const APP_VERSION = "3.1.1";
   const ID_PREFIX = "glasschess-v2-";
   const CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
   const GLYPH = { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" };
@@ -5036,26 +5039,38 @@ firebase/app/dist/esm/index.esm.js:
     navigator.serviceWorker.register("sw.js").catch(() => {});
   }
   const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const ua = navigator.userAgent;
+  const isIOS = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const isAndroid = /android/i.test(ua);
+  const INSTALL_BTNS = ["installBtn", "authInstallBtn"];
+  const showInstall = (on) => INSTALL_BTNS.forEach((id) => $(id).classList.toggle("hidden", !on));
   let installPrompt = null;
+  // Shown on every website visit (not inside the installed app). If the browser offers its own install
+  // window we use it; otherwise the button explains the steps for this device.
+  if (!standalone && /^https?:$/.test(location.protocol)) showInstall(true);
   window.addEventListener("beforeinstallprompt", (e) => {
-    e.preventDefault();               // show our own button instead of the browser's banner
+    e.preventDefault();               // use our own button instead of the browser's banner
     installPrompt = e;
-    $("installBtn").classList.remove("hidden");
+    showInstall(true);
   });
-  window.addEventListener("appinstalled", () => { $("installBtn").classList.add("hidden"); toast("Installed! Open Glass Chess from your home screen or Start menu."); });
-  if (isIOS && !standalone && location.protocol === "https:") $("installBtn").classList.remove("hidden");
-  $("installBtn").onclick = async () => {
+  window.addEventListener("appinstalled", () => { showInstall(false); toast("Installed! Open Glass Chess from your home screen or Start menu."); });
+  async function doInstall() {
     if (installPrompt) {
       installPrompt.prompt();
-      await installPrompt.userChoice.catch(() => {});
+      const r = await installPrompt.userChoice.catch(() => null);
       installPrompt = null;
-      $("installBtn").classList.add("hidden");
-    } else if (isIOS) {
-      ask("To install on iPhone/iPad:<br>1. Tap the <b>Share</b> button (□↑) at the bottom of Safari.<br>2. Tap <b>Add to Home Screen</b>.<br>3. Tap <b>Add</b>.",
-        [{ label: "OK", value: true, primary: true }]);
+      if (r && r.outcome === "accepted") showInstall(false);
+      return;
     }
-  };
+    const brave = navigator.brave ? " (Brave)" : "";
+    const steps = isIOS
+      ? "1. Open this page in <b>Safari</b>.<br>2. Tap the <b>Share</b> button (□↑).<br>3. Tap <b>Add to Home Screen</b>, then <b>Add</b>."
+      : isAndroid
+      ? `1. Tap the browser menu <b>⋮</b>${brave}.<br>2. Tap <b>Install app</b> or <b>Add to Home screen</b>.<br>3. Tap <b>Install</b> / <b>Add</b>.<br><br>If you don't see it, open this page in <b>Chrome</b> and try again.`
+      : "1. In <b>Chrome</b> or <b>Edge</b>, click the <b>install icon</b> (⊕ or a small screen with an arrow) at the right end of the address bar.<br>2. Or open the browser menu <b>⋮</b> → <b>Cast, save and share</b> → <b>Install page as app</b> (Chrome), or <b>Apps → Install this site as an app</b> (Edge).";
+    ask(`<b>Install Glass Chess</b><br><br>${steps}`, [{ label: "OK", value: true, primary: true }]);
+  }
+  INSTALL_BTNS.forEach((id) => ($(id).onclick = doInstall));
   buildBotSelect();
   initAccounts();
   loadLobbyChoices();
